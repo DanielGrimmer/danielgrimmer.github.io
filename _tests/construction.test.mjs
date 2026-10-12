@@ -57,7 +57,7 @@ test('every intermediate value and column position agrees with the course genera
   const ascii = (s) => s.replace(/[∼∨⊃≡]/g, (c) => ({ '∼': '~', '∨': '|', '⊃': '>', '≡': '=' })[c]);
   const checked = [...EXERCISES, ...LEGACY_EXERCISES];
   const input = checked.map((e) => ascii(formulaText(e.formula)));
-  const oracle = JSON.parse(execFileSync('python3', ['-c', `
+  const oracle = JSON.parse(execFileSync(process.env.PYTHON || 'python3', ['-c', `
 import json, sys
 from formula import parse, atoms_of, evaluate, main_connective_index
 from tables import models

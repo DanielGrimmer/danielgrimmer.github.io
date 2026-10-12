@@ -612,6 +612,21 @@ test('every entry carries its method blocks', async (t) => {
   });
 });
 
+test('vacuous-validity proof opens its strategic reductio before deriving the contradiction', () => {
+  const proof = entries.find((e) => e.id === 'vacuous-validity-unsat-premises').nd.proof;
+  const work = proof.filter((line) => line.rule !== 'Pr');
+  assert.deepEqual([work[0].f, work[0].rule, work[0].depth], ['~r', 'As', 1]);
+  const discharge = work.findIndex((line) => line.rule === 'NegI' && line.depth === 0);
+  assert.ok(discharge > 0);
+  assert.ok(work.slice(1, discharge).every((line) => line.depth >= 1));
+  assert.ok(work.slice(1, discharge).some((line) => line.rule === 'As' && line.f === '~q' && line.depth === 2));
+  assert.equal(work[discharge - 1].rule, 'FalsumI');
+  assert.deepEqual(work[discharge].subs, [[work[0].n, work[discharge - 1].n]]);
+  assert.equal(work[discharge + 1].rule, 'NegE');
+  assert.equal(work[discharge + 1].f, 'r');
+  assert.ok(!work.some((line) => line.rule === 'Reit' && line.f === '!'));
+});
+
 test('the practice page has a well-formed problem set', async (t) => {
   // A practice problem is a (form, method) pair, not a form: the same argument
   // can be an easy table and a hard derivation.

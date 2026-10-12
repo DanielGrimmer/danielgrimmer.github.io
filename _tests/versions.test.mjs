@@ -28,7 +28,7 @@ function moduleList(dir = 'assets/games', out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) moduleList(path, out);
-    else if (entry.name.endsWith('.js')) out.push('/' + path);
+    else if (entry.name.endsWith('.js')) out.push('/' + path.replaceAll('\\', '/'));
   }
   return out.sort();
 }

@@ -777,7 +777,7 @@ setting a second style.
 
 **`\Exp` is retired.** Explosion is not a citable rule. Every proof that once
 wrote `\Exp,n` must now spell the reductio out: assume the negation of the
-target, reiterate the contradiction, `\FalsumI`, `\NegI`, `\NegE`. This bites
+target, derive the contradiction inside that scope, `\FalsumI`, `\NegI`, `\NegE`. This bites
 directly on `ex-falso`, whose `course.note` already records it.
 
 There is **no single-negation elimination.** "If you ever want to remove a single
@@ -983,10 +983,25 @@ written out in full every time:
 
 **There is no explosion rule, so ⊥ never yields a formula directly.** Wanting
 `A` from a contradiction means opening a fresh subproof on `\Neg A` and
-reaching ⊥ *inside it*. Do not derive ⊥ on the way in and then derive it again
-under the assumption: the outer one is a line nothing cites, and on the page it
-reads as a step the proof needed. See `ex-falso`, which is exactly this shape
-and nothing more.
+reaching ⊥ *inside it*. See `ex-falso`, which is exactly this shape and nothing
+more.
+
+**Open the strategic assumption before doing the work it motivates.** When
+the overall plan is to prove `A` indirectly, put `\Neg A` immediately after
+the premises and derive the contradiction within its scope. Any subsidiary
+reductio belongs inside that outer subproof. Do not first derive ⊥ outside,
+then open `\Neg A` merely to reiterate the already completed contradiction.
+That arrangement can be formally valid, even with every line cited, but hides
+the proof-search strategy we want students to learn. In
+`vacuous-validity-unsat-premises`, the assumption `\Neg r` therefore encloses
+the entire contradiction derivation, including the inner reductio on `\Neg q`.
+
+This is a presentation rule, not a new restriction on natural deduction.
+Keep given premises outside; cite accessible premises normally. The new
+assumption need not be used by an elimination rule when the premises are
+already inconsistent. Legitimate reuse of an established result in a longer
+proof is not forbidden, but do not manufacture an outer contradiction solely
+to copy it into a belated reductio.
 
 **Every derived line must be used.** A line that is neither a premise nor an
 assumption has to be cited by number somewhere later, or be the last line of a
@@ -1217,6 +1232,8 @@ Per block, before it goes in the database:
 - [ ] Present iff `nd.exists` (§0.2, §7)
 - [ ] Rule macros, not connective macros (§6.2)
 - [ ] No `\Exp`; reductio written out (§6.2)
+- [ ] The overall indirect-proof assumption precedes and scopes over the
+      contradiction search, rather than importing an already finished ⊥ (§6.5)
 - [ ] Citations in `\by`, never inline; `\hypo` lines uncited; one discharged
       subproof cited `n,m`, two cited as `a-b` ranges with plain hyphens (§6.3)
 - [ ] Every cite is accessible — no crossing a closed scope line, and a

@@ -810,26 +810,25 @@ PROOFS["self-undermining-conditional"] = [
 # contradiction has to be manufactured rather than read off directly: a
 # reductio on ~q collects p and q together (each biconditional handing the
 # other its matching side), which then hands back p and ~q the same way a
-# second time for the unconditional collision. From there it is the same
-# explosion every vacuously-valid entry needs, since \Exp is retired: assume
-# the negation of the target, reiterate the contradiction, close it out.
+# second time for the collision. Open the outer reductio on ~r first, so
+# this entire search for a contradiction sits inside the strategy it serves.
+# The premises remain outside; ~r need not be used by an elimination rule.
 PROOFS["vacuous-validity-unsat-premises"] = [
     P(1, "p = q"),
     P(2, "p = ~q"),
-    _l(3, "~q", "As", 1),
-    _l(4, "p", "BicondE", 1, [2, 3]),
-    _l(5, "q", "BicondE", 1, [1, 4]),
-    _l(6, "~q", "Reit", 1, [3]),
-    _l(7, "!", "FalsumI", 1, [5, 6]),
-    _l(8, "~~q", "NegI", 0, subs=[[3, 7]]),
-    _l(9, "q", "NegE", 0, [8]),
-    _l(10, "p", "BicondE", 0, [1, 9]),
-    _l(11, "~q", "BicondE", 0, [2, 10]),
-    _l(12, "!", "FalsumI", 0, [9, 11]),
-    _l(13, "~r", "As", 1),
-    _l(14, "!", "Reit", 1, [12]),
-    _l(15, "~~r", "NegI", 0, subs=[[13, 14]]),
-    _l(16, "r", "NegE", 0, [15]),
+    _l(3, "~r", "As", 1),
+    _l(4, "~q", "As", 2),
+    _l(5, "p", "BicondE", 2, [2, 4]),
+    _l(6, "q", "BicondE", 2, [1, 5]),
+    _l(7, "~q", "Reit", 2, [4]),
+    _l(8, "!", "FalsumI", 2, [6, 7]),
+    _l(9, "~~q", "NegI", 1, subs=[[4, 8]]),
+    _l(10, "q", "NegE", 1, [9]),
+    _l(11, "p", "BicondE", 1, [1, 10]),
+    _l(12, "~q", "BicondE", 1, [2, 11]),
+    _l(13, "!", "FalsumI", 1, [10, 12]),
+    _l(14, "~~r", "NegI", 0, subs=[[3, 13]]),
+    _l(15, "r", "NegE", 0, [14]),
 ]
 
 # ------------------------------------------------------------ importation-instance

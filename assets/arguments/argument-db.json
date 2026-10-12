@@ -42690,140 +42690,131 @@
      },
      {
       "n": 3,
-      "f": "~q",
-      "rule": "As",
-      "depth": 1
-     },
-     {
-      "n": 4,
-      "f": "p",
-      "rule": "BicondE",
-      "depth": 1,
-      "cites": [
-       2,
-       3
-      ]
-     },
-     {
-      "n": 5,
-      "f": "q",
-      "rule": "BicondE",
-      "depth": 1,
-      "cites": [
-       1,
-       4
-      ]
-     },
-     {
-      "n": 6,
-      "f": "~q",
-      "rule": "Reit",
-      "depth": 1,
-      "cites": [
-       3
-      ]
-     },
-     {
-      "n": 7,
-      "f": "!",
-      "rule": "FalsumI",
-      "depth": 1,
-      "cites": [
-       5,
-       6
-      ]
-     },
-     {
-      "n": 8,
-      "f": "~~q",
-      "rule": "NegI",
-      "depth": 0,
-      "subs": [
-       [
-        3,
-        7
-       ]
-      ]
-     },
-     {
-      "n": 9,
-      "f": "q",
-      "rule": "NegE",
-      "depth": 0,
-      "cites": [
-       8
-      ]
-     },
-     {
-      "n": 10,
-      "f": "p",
-      "rule": "BicondE",
-      "depth": 0,
-      "cites": [
-       1,
-       9
-      ]
-     },
-     {
-      "n": 11,
-      "f": "~q",
-      "rule": "BicondE",
-      "depth": 0,
-      "cites": [
-       2,
-       10
-      ]
-     },
-     {
-      "n": 12,
-      "f": "!",
-      "rule": "FalsumI",
-      "depth": 0,
-      "cites": [
-       9,
-       11
-      ]
-     },
-     {
-      "n": 13,
       "f": "~r",
       "rule": "As",
       "depth": 1
      },
      {
-      "n": 14,
-      "f": "!",
+      "n": 4,
+      "f": "~q",
+      "rule": "As",
+      "depth": 2
+     },
+     {
+      "n": 5,
+      "f": "p",
+      "rule": "BicondE",
+      "depth": 2,
+      "cites": [
+       2,
+       4
+      ]
+     },
+     {
+      "n": 6,
+      "f": "q",
+      "rule": "BicondE",
+      "depth": 2,
+      "cites": [
+       1,
+       5
+      ]
+     },
+     {
+      "n": 7,
+      "f": "~q",
       "rule": "Reit",
+      "depth": 2,
+      "cites": [
+       4
+      ]
+     },
+     {
+      "n": 8,
+      "f": "!",
+      "rule": "FalsumI",
+      "depth": 2,
+      "cites": [
+       6,
+       7
+      ]
+     },
+     {
+      "n": 9,
+      "f": "~~q",
+      "rule": "NegI",
+      "depth": 1,
+      "subs": [
+       [
+        4,
+        8
+       ]
+      ]
+     },
+     {
+      "n": 10,
+      "f": "q",
+      "rule": "NegE",
       "depth": 1,
       "cites": [
+       9
+      ]
+     },
+     {
+      "n": 11,
+      "f": "p",
+      "rule": "BicondE",
+      "depth": 1,
+      "cites": [
+       1,
+       10
+      ]
+     },
+     {
+      "n": 12,
+      "f": "~q",
+      "rule": "BicondE",
+      "depth": 1,
+      "cites": [
+       2,
+       11
+      ]
+     },
+     {
+      "n": 13,
+      "f": "!",
+      "rule": "FalsumI",
+      "depth": 1,
+      "cites": [
+       10,
        12
       ]
      },
      {
-      "n": 15,
+      "n": 14,
       "f": "~~r",
       "rule": "NegI",
       "depth": 0,
       "subs": [
        [
-        13,
-        14
+        3,
+        13
        ]
       ]
      },
      {
-      "n": 16,
+      "n": 15,
       "f": "r",
       "rule": "NegE",
       "depth": 0,
       "cites": [
-       15
+       14
       ]
      }
     ],
-    "latex": "\\begin{align*}\n\\begin{nd}\n\\hypo{1}{p\\Bicond q}\n\\hypo{2}{p\\Bicond \\Neg q}\n\\open\n\\hypo{3}{\\Neg q}\n\\have{4}{p}\\by{\\BicondE}{2,3}\n\\have{5}{q}\\by{\\BicondE}{1,4}\n\\have{6}{\\Neg q}\\by{\\Reit}{3}\n\\have{7}{\\Falsum}\\by{\\FalsumI}{5,6}\n\\close\n\\have{8}{\\Neg \\Neg q}\\by{\\NegI}{3,7}\n\\have{9}{q}\\by{\\NegE}{8}\n\\have{10}{p}\\by{\\BicondE}{1,9}\n\\have{11}{\\Neg q}\\by{\\BicondE}{2,10}\n\\have{12}{\\Falsum}\\by{\\FalsumI}{9,11}\n\\open\n\\hypo{13}{\\Neg r}\n\\have{14}{\\Falsum}\\by{\\Reit}{12}\n\\close\n\\have{15}{\\Neg \\Neg r}\\by{\\NegI}{13,14}\n\\have{16}{r}\\by{\\NegE}{15}\n\\end{nd}\n\\end{align*}",
-    "lines": 16,
-    "max_subproof_depth": 1,
+    "latex": "\\begin{align*}\n\\begin{nd}\n\\hypo{1}{p\\Bicond q}\n\\hypo{2}{p\\Bicond \\Neg q}\n\\open\n\\hypo{3}{\\Neg r}\n\\open\n\\hypo{4}{\\Neg q}\n\\have{5}{p}\\by{\\BicondE}{2,4}\n\\have{6}{q}\\by{\\BicondE}{1,5}\n\\have{7}{\\Neg q}\\by{\\Reit}{4}\n\\have{8}{\\Falsum}\\by{\\FalsumI}{6,7}\n\\close\n\\have{9}{\\Neg \\Neg q}\\by{\\NegI}{4,8}\n\\have{10}{q}\\by{\\NegE}{9}\n\\have{11}{p}\\by{\\BicondE}{1,10}\n\\have{12}{\\Neg q}\\by{\\BicondE}{2,11}\n\\have{13}{\\Falsum}\\by{\\FalsumI}{10,12}\n\\close\n\\have{14}{\\Neg \\Neg r}\\by{\\NegI}{3,13}\n\\have{15}{r}\\by{\\NegE}{14}\n\\end{nd}\n\\end{align*}",
+    "lines": 15,
+    "max_subproof_depth": 2,
     "subproof_count": 2,
     "assumption_count": 2,
     "uses_indirect_proof": true,
