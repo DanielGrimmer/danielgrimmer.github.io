@@ -1353,6 +1353,7 @@ const ND_RULE_LABEL = {
   CondI: "⊃I", CondE: "⊃E", NegI: "∼I", NegE: "∼E",
   BicondI: "≡I", BicondE: "≡E", FalsumI: "⊥I",
   AllI: "∀I", AllE: "∀E", SomeI: "∃I", SomeE: "∃E",
+  IdentI: "=I", IdentE: "=E", DM: "DM",
 };
 
 function ndCitation(line) {

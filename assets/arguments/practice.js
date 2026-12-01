@@ -30,7 +30,7 @@ import {
   difficultyLabel,
 } from "./encyclopedia.js";
 import { renderConstruction } from "./construction.js";
-import { renderPredicatePractice } from "./predicate-nd.js";
+import { predicateProblem } from "./predicate-nd.js";
 import { LEVELS, practiceLink, isArgumentRoute, canPractise, resolvePracticeLink } from "./practice-links.js";
 
 const STORE = "phil1115.practice.v3";
@@ -59,6 +59,7 @@ function start() {
   const argumentsRoot = root.querySelector("#ae-argument-practice");
   const predicateRoot = root.querySelector("#ae-predicate-practice");
   let argumentsController = null;
+  let predicateController = null;
   function route(focus = false) {
     const constructing = location.hash === "#constructing-tables" || location.hash.startsWith("#constructing-tables/");
     const assessing = isArgumentRoute(location.hash);
@@ -77,8 +78,11 @@ function start() {
       renderConstruction(construction, location.hash);
       if (focus) construction.querySelector("#ae-ct-heading")?.focus({ preventScroll: true });
     } else if (predicate) {
-      const exercises = JSON.parse(document.getElementById("ae-predicate-bank").textContent);
-      renderPredicatePractice(predicateRoot, location.hash, exercises);
+      if (!predicateController) {
+        const exercises = JSON.parse(document.getElementById("ae-predicate-bank").textContent);
+        predicateController = startPredicate(predicateRoot, exercises);
+      }
+      predicateController.open(location.hash);
       if (focus) predicateRoot.querySelector("h2")?.focus({ preventScroll: true });
     } else if (assessing) {
       if (!argumentsController) argumentsController = startArguments(argumentsRoot);
@@ -105,12 +109,49 @@ async function startArguments(root) {
     return;
   }
 
+  const problems = [];
+  for (const entry of db.entries) {
+    for (const { key: method } of METHODS) {
+      if (canPractise(entry, method)) {
+        problems.push({ entry, method, level: entry.difficulty[method], key: entry.id + "|" + method, link: practiceLink(entry.id, method) });
+      }
+    }
+  }
+  return startDrill(root, {
+    problems, methods: METHODS, store: STORE, route: "#arguments",
+    title: "Assessing arguments and finding proofs",
+    intro: 'Draw a random problem from the encyclopedia. For truth tables, this activity uses the validity test introduced in Lecture 4. For calculation practice, <a href="#constructing-tables">begin with constructing tables</a>.',
+    note: "Table levels measure the number of truth-value calculations: rows × connective occurrences. Tree levels count rule applications, resolving non-branching rules first. ND levels involve judgment about finding a proof. These levels describe the exercises, not exam expectations.",
+    resolve(hash) {
+      const linked = resolvePracticeLink(hash, db);
+      return linked && linked.entry.id + "|" + linked.method;
+    },
+    render: ({ entry, method }) => argumentProblem(entry, method),
+  });
+}
+
+export function startPredicate(root, exercises) {
+  const problems = exercises.map((entry) => ({
+    entry, key: entry.id, level: entry.difficulty, link: "#predicate-nd/" + encodeURIComponent(entry.id),
+  }));
+  const links = new Map(problems.map((p) => [p.link, p.key]));
+  return startDrill(root, {
+    problems, store: "phil1115.predicate-nd.v1", route: "#predicate-nd",
+    title: "Predicate natural deduction",
+    intro: "Draw a proof from the lectures and completed problem sets.",
+    resolve: (hash) => links.get(hash),
+    render: ({ entry }) => predicateProblem(entry),
+  });
+}
+
+function startDrill(root, activity) {
+  const byKey = new Map(activity.problems.map((p) => [p.key, p]));
   // Nothing is chosen to begin with, and the button stays dark until both
   // questions have an answer. A default set of chips would be a set of answers
   // the student did not give: it looks like a filter they chose, and the first
   // problem then arrives from a pool they never picked. Better that the page
   // asks, and waits.
-  const saved = load();
+  const saved = load(activity.store);
   const state = {
     methods: new Set(saved.methods ?? []),
     levels: new Set(saved.levels ?? []),
@@ -119,39 +160,24 @@ async function startArguments(root) {
   let seen = new Set(saved.seen ?? []);
   let current = null;
 
-  root.innerHTML = shell();
+  root.innerHTML = shell(activity);
   const els = {
-    chips: root.querySelector("#ae-choices"),
-    draw: root.querySelector("#ae-draw"),
-    stage: root.querySelector("#ae-stage"),
-    count: root.querySelector("#ae-count"),
+    chips: root.querySelector("[data-drill-choices]"),
+    draw: root.querySelector("[data-drill-draw]"),
+    stage: root.querySelector("[data-drill-stage]"),
+    count: root.querySelector("[data-drill-count]"),
   };
 
-  /** Every (form, method) pair the current choices allow. */
   function pool() {
-    const out = [];
-    for (const e of db.entries) {
-      for (const m of METHODS) {
-        if (!state.methods.has(m.key)) continue;
-        // A form set as graded work is not a fair random draw *in that
-        // method*: the student has already been asked to build that very tree.
-        // The other two methods stay open, since being asked for the table is
-        // no help with the derivation. Exam appearances do not count -- the
-        // site is unreachable during the exam, and there is far too much of it
-        // to memorise -- so only problem sets are recorded here.
-        if (!canPractise(e, m.key)) continue;
-        const level = e.difficulty?.[m.key];
-        if (!level || !state.levels.has(level)) continue;
-        out.push(`${e.id}|${m.key}`);
-      }
-    }
-    return out;
+    return activity.problems
+      .filter((p) => (!activity.methods || state.methods.has(p.method)) && state.levels.has(p.level))
+      .map((p) => p.key);
   }
 
   function persist() {
     try {
       localStorage.setItem(
-        STORE,
+        activity.store,
         JSON.stringify({
           methods: [...state.methods],
           levels: [...state.levels],
@@ -166,12 +192,12 @@ async function startArguments(root) {
   }
 
   function refresh() {
-    const ready = state.methods.size > 0 && state.levels.size > 0;
+    const ready = (!activity.methods || state.methods.size > 0) && state.levels.size > 0;
     const n = ready ? pool().length : 0;
     // Three messages, because the button is dark for three different reasons
     // and "0 problems" would explain none of them.
     els.count.textContent = !ready
-      ? "Choose at least one method and one difficulty."
+      ? (activity.methods ? "Choose at least one method and one difficulty." : "Choose at least one difficulty.")
       : n
         ? `${n} problem${n === 1 ? "" : "s"} match`
         : "No problems match those choices.";
@@ -209,39 +235,14 @@ async function startArguments(root) {
     seen.add(key);
     persist();
 
-    const [id, method] = key.split("|");
-    const entry = db.byId.get(id);
-    history.pushState(null, "", practiceLink(id, method));
-    showProblem(entry, method);
+    const problem = byKey.get(key);
+    history.pushState(null, "", problem.link);
+    showProblem(problem);
   }
 
-  function showProblem(entry, method) {
-    const id = entry.id;
-    current = `${id}|${method}`;
-    const m = METHODS.find((x) => x.key === method);
-
-    // "Assess" for a table or a tree, because the verdict is the question.
-    // "Prove" for a derivation, because the verdict is given and the
-    // derivation is the question.
-    const task =
-      method === "nd"
-        ? `Use the <strong>natural deduction</strong> method to prove the following argument form:`
-        : `Use the <strong>${m.verb}</strong> method to assess the following argument form:`;
-
-    els.stage.innerHTML =
-      `<div class="ae-problem">` +
-      `<p class="ae-progress">${escapeHtml(m.label)} · ${escapeHtml(difficultyLabel(entry.difficulty[method]))}</p>` +
-      `<p class="ae-task">${task}</p>` +
-      problemStatement(entry) +
-      `<details class="ae-reveal"><summary>Show the answer</summary>` +
-      `<div class="ae-reveal-body">${methodPanel(entry, method)}</div></details>` +
-      `<p><a data-practice-link href="${practiceLink(id, method)}">Link to this practice problem</a></p>` +
-      `<p class="ae-entry-link">` +
-      `<a href="/arguments/browse/#/${encodeURIComponent(id)}">` +
-      `Open the encyclopedia entry for this form →</a></p>` +
-      `</div>`;
-    // Fetch the typeset answer now rather than on reveal: it is behind a
-    // <details>, so by the time the student clicks it is already there.
+  function showProblem(problem) {
+    current = problem.key;
+    els.stage.innerHTML = activity.render(problem);
     hydrateSvgs(els.stage);
     els.stage.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
@@ -249,18 +250,19 @@ async function startArguments(root) {
   function open(hash) {
     current = null;
     els.stage.innerHTML = "";
-    if (hash === "#arguments" || hash === "#arguments/") return;
-    const linked = resolvePracticeLink(hash, db);
+    if (hash === activity.route || hash === activity.route + "/") return;
+    const linked = byKey.get(activity.resolve(hash));
     if (!linked) {
-      els.stage.innerHTML = `<p class="ae-empty">This practice problem is unavailable. Choose a method and difficulty above to draw another problem.</p>`;
+      els.stage.innerHTML = `<p class="ae-empty">This practice problem is unavailable. Use the choices above to draw another problem.</p>`;
       return;
     }
-    state.methods = new Set([linked.method]);
-    state.levels = new Set([linked.entry.difficulty[linked.method]]);
+    if (activity.methods) state.methods = new Set([linked.method]);
+    state.levels = new Set([linked.level]);
+    seen.add(linked.key);
     bag = [];
     persist();
     refresh();
-    showProblem(linked.entry, linked.method);
+    showProblem(linked);
   }
 
   els.chips.addEventListener("click", (ev) => {
@@ -278,7 +280,7 @@ async function startArguments(root) {
       current = null;
     }
     // The address must not keep pointing at a problem cleared by a filter.
-    history.replaceState(null, "", "#arguments");
+    history.replaceState(null, "", activity.route);
   });
 
   els.stage.addEventListener("click", (ev) => {
@@ -293,7 +295,7 @@ async function startArguments(root) {
   return { open };
 }
 
-function shell() {
+function shell(activity) {
   const group = (name, items) =>
     items
       .map(
@@ -305,15 +307,13 @@ function shell() {
       .join("");
 
   return (
-    `<h2>Assessing arguments and finding proofs</h2>` +
-    `<p>Draw a random problem from the encyclopedia. For truth tables, this activity uses the validity test introduced in Lecture 4. ` +
-    `For calculation practice, <a href="#constructing-tables">begin with constructing tables</a>.</p>` +
-    `<div id="ae-choices" class="ae-choices">` +
-    `<div class="ae-choice">` +
+    `<h2 tabindex="-1">${escapeHtml(activity.title)}</h2><p>${activity.intro}</p>` +
+    `<div class="ae-choices" data-drill-choices>` +
+    (activity.methods ? `<div class="ae-choice">` +
     `<h3>Which method would you like to practise?</h3>` +
     `<p>Select one or more.</p>` +
-    `<div class="ae-chiprow">${group("method", METHODS)}</div>` +
-    `</div>` +
+    `<div class="ae-chiprow">${group("method", activity.methods)}</div>` +
+    `</div>` : "") +
     `<div class="ae-choice">` +
     `<h3>How hard?</h3>` +
     `<p>Select one or more. Extremely hard problems are optional challenges.</p>` +
@@ -321,13 +321,13 @@ function shell() {
       "level",
       LEVELS.map((l) => ({ key: l, label: difficultyLabel(l)[0].toUpperCase() + difficultyLabel(l).slice(1) })),
     )}</div>` +
-    `<p>Table levels measure the number of truth-value calculations: rows × connective occurrences. Tree levels count rule applications, resolving non-branching rules first. ND levels involve judgment about finding a proof. These levels describe the exercises, not exam expectations.</p>` +
+    (activity.note ? `<p>${escapeHtml(activity.note)}</p>` : "") +
     `</div>` +
     `<div class="ae-drawrow">` +
-    `<button type="button" id="ae-draw" class="ae-btn ae-btn-primary">New problem</button>` +
-    `<span id="ae-count" class="ae-progress"></span>` +
+    `<button type="button" data-drill-draw class="ae-btn ae-btn-primary">New problem</button>` +
+    `<span data-drill-count aria-live="polite" class="ae-progress"></span>` +
     `</div></div>` +
-    `<div id="ae-stage"></div>`
+    `<div class="ae-practice-stage" data-drill-stage></div>`
   );
 }
 
@@ -341,10 +341,36 @@ function shuffle(arr) {
   return a;
 }
 
-function load() {
+function load(store) {
   try {
-    return JSON.parse(localStorage.getItem(STORE)) || {};
+    return JSON.parse(localStorage.getItem(store)) || {};
   } catch {
     return {};
   }
+}
+
+function argumentProblem(entry, method) {
+  const id = entry.id;
+  const m = METHODS.find((x) => x.key === method);
+  // "Assess" for a table or a tree, because the verdict is the question.
+  // "Prove" for a derivation, because the verdict is given and the
+  // derivation is the question.
+  const task =
+    method === "nd"
+      ? `Use the <strong>natural deduction</strong> method to prove the following argument form:`
+      : `Use the <strong>${m.verb}</strong> method to assess the following argument form:`;
+
+  return (
+    `<div class="ae-problem">` +
+    `<p class="ae-progress">${escapeHtml(m.label)} · ${escapeHtml(difficultyLabel(entry.difficulty[method]))}</p>` +
+    `<p class="ae-task">${task}</p>` +
+    problemStatement(entry) +
+    `<details class="ae-reveal"><summary>Show the answer</summary>` +
+    `<div class="ae-reveal-body">${methodPanel(entry, method)}</div></details>` +
+    `<p><a data-practice-link href="${practiceLink(id, method)}">Link to this practice problem</a></p>` +
+    `<p class="ae-entry-link">` +
+    `<a href="/arguments/browse/#/${encodeURIComponent(id)}">` +
+    `Open the encyclopedia entry for this form →</a></p>` +
+    `</div>`
+  );
 }

@@ -374,6 +374,8 @@ _RULE_MACRO = {
     "CondE": r"\CondE", "NegI": r"\NegI", "NegE": r"\NegE",
     "BicondI": r"\BicondI", "BicondE": r"\BicondE", "FalsumI": r"\FalsumI",
     "AllI": r"\AllI", "AllE": r"\AllE", "SomeI": r"\SomeI", "SomeE": r"\SomeE",
+    # Fitch sets a justification with no references in text mode.
+    "IdentI": r"$\IdentI$", "IdentE": r"\IdentE", "DM": r"\DM",
 }
 
 

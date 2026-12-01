@@ -1393,7 +1393,7 @@ button.ae-chip:hover {
  * top of the viewport tucks its title underneath. Reserve the navbar's height
  * so `scrollIntoView` lands below it.
  */
-#ae-stage {
+.ae-practice-stage {
   scroll-margin-top: 5rem;
 }
 

@@ -54,6 +54,7 @@ METHODS = ("table", "table-final", "table-compact", "tree", "nd")
 PREDICATE_SYMBOLS = str.maketrans({
     "∀": r"\Univ{}", "∃": r"\Exist{}", "∼": r"\Neg{}", "⊃": r"\Cond{}",
     "&": r"\Conj{}", "∨": r"\Disj{}", "≡": r"\Bicond{}", "⊥": r"\Falsum{}",
+    "≠": r"\Nident{}",
 })
 
 

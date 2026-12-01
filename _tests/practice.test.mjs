@@ -24,30 +24,78 @@ test('typeset proofs match the current predicate exercise data', () => {
   });
 });
 
-test('predicate exercises have shareable links and keep the Fitch proof behind the reveal', async () => {
-  const core = moduleURL(readModule('../assets/arguments/encyclopedia.js'));
-  const source = readModule('../assets/arguments/predicate-nd.js').replace('"./encyclopedia.js"', JSON.stringify(core));
-  const { renderPredicatePractice } = await import(moduleURL(source));
-  const exercises = JSON.parse(readFileSync(new URL('../_data/predicate_nd.json', import.meta.url), 'utf8'));
+const exercises = JSON.parse(readFileSync(new URL('../_data/predicate_nd.json', import.meta.url), 'utf8'));
+const levels = ['easy', 'medium', 'hard', 'extremely hard'];
+const core = moduleURL(readModule('../assets/arguments/encyclopedia.js'));
+const predicate = moduleURL(readModule('../assets/arguments/predicate-nd.js').replace('"./encyclopedia.js"', JSON.stringify(core)));
+const { predicateProblem } = await import(predicate);
+
+test('predicate problems have a difficulty, a source, a stable link and a hidden worked proof', () => {
   assert.equal(new Set(exercises.map((e) => e.id)).size, exercises.length);
-  const root = { innerHTML: '', querySelector: () => ({ addEventListener() {} }) };
-  renderPredicatePractice(root, '#predicate-nd', exercises);
-  const list = root.innerHTML;
+  assert.deepEqual(new Set(exercises.map((e) => e.difficulty)), new Set(levels));
   for (const ex of exercises) {
-    const hash = '#predicate-nd/' + ex.id;
-    assert.ok(list.includes(`href="${hash}"`));
-    renderPredicatePractice(root, hash, exercises);
-    const [prompt, solution] = root.innerHTML.split('<details class="ae-reveal">');
+    const [prompt, solution] = predicateProblem(ex).split('<details class="ae-reveal">');
     assert.ok(prompt.includes(ex.source));
+    assert.equal(prompt.includes('Beyond the final exam'), !!ex.extension);
     assert.ok(!prompt.includes('ae-nd-line'));
     assert.ok(!prompt.includes(ex.explanation));
     assert.equal((solution.match(/class="ae-nd-line/g) || []).length, ex.proof.length);
-    assert.ok(solution.includes(`data-ae-svg="predicate-${ex.id}-nd"`));
+    assert.ok(solution.includes('data-ae-svg="predicate-' + ex.id + '-nd"'));
+    assert.ok(solution.includes('href="#predicate-nd/' + ex.id + '"'));
     assert.equal(ex.proof.at(-1).depth ?? 0, 0);
   }
-  renderPredicatePractice(root, '#predicate-nd/missing', exercises);
-  assert.match(root.innerHTML, /Exercise not found/);
-  assert.doesNotMatch(root.innerHTML, /<details/);
+});
+
+test('predicate difficulty controls draw without repeats and restore linked problems', async () => {
+  const imports = {
+    'encyclopedia': core,
+    'predicate-nd': predicate,
+    'practice-links': moduleURL(readModule('../assets/arguments/practice-links.js')),
+    'construction': moduleURL('export function renderConstruction() {}'),
+  };
+  const source = readModule('../assets/arguments/practice.js').replace(/"\.\/(.*?)\.js"/g, (_, name) => JSON.stringify(imports[name]));
+  globalThis.document = { getElementById() { return null; } };
+  const { startPredicate } = await import(moduleURL(source));
+  delete globalThis.document;
+  const parts = {};
+  const root = { querySelector(selector) {
+    return parts[selector] ??= { addEventListener(name, cb) { this[name] = cb; }, querySelectorAll: () => [], scrollIntoView() {} };
+  } };
+  let url;
+  globalThis.history = {
+    pushState(_s, _t, h) { url = h; }, replaceState(_s, _t, h) { url = h; }
+  };
+  try {
+    const controller = startPredicate(root, exercises);
+    const draw = parts['[data-drill-draw]'], choices = parts['[data-drill-choices]'], stage = parts['[data-drill-stage]'];
+    const choose = value => choices.click({ target: { closest: () => ({ dataset: { group: 'level', value } }) } });
+    assert.ok(draw.disabled);
+    assert.equal((root.innerHTML.match(/data-group="level"/g) || []).length, 4);
+    assert.ok(root.innerHTML.indexOf('New problem') > root.innerHTML.indexOf('Extremely hard (optional)'));
+    assert.ok(!root.innerHTML.includes('data-group="method"'));
+    choose('easy');
+    choose('hard');
+    const eligible = exercises.filter(e => ['easy','hard'].includes(e.difficulty));
+    const drawn = new Set();
+    for (let i = 0; i < eligible.length; i++) {
+      draw.click();
+      assert.ok(eligible.some(e => url === '#predicate-nd/' + e.id));
+      assert.ok(!drawn.has(url));
+      drawn.add(url);
+    }
+    choose('easy');
+    assert.equal(url, '#predicate-nd');
+    assert.ok(!stage.innerHTML.includes('<details'));
+    for (const e of exercises) {
+      controller.open('#predicate-nd/' + e.id);
+      assert.ok(stage.innerHTML.includes('data-ae-svg="predicate-' + e.id + '-nd"'));
+    }
+    controller.open('#predicate-nd/missing');
+    assert.match(stage.innerHTML, /unavailable/);
+    assert.ok(!stage.innerHTML.includes('<details'));
+  } finally {
+    delete globalThis.history;
+  }
 });
 
 test('catalogue notation follows the verdict even without display turnstiles', () => {
