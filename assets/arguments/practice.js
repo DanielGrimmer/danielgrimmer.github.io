@@ -138,7 +138,7 @@ export function startPredicate(root, exercises) {
   return startDrill(root, {
     problems, store: "phil1115.predicate-nd.v1", route: "#predicate-nd",
     title: "Predicate natural deduction",
-    intro: "Draw a proof from the lectures and completed problem sets.",
+    intro: "Practise proofs from the lectures, completed problem sets, Greg Restall’s Logic, and the classical syllogisms.",
     resolve: (hash) => links.get(hash),
     render: ({ entry }) => predicateProblem(entry),
   });

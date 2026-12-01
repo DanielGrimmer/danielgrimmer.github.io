@@ -12,6 +12,25 @@ A browsable catalogue of propositional argument forms, built for PHIL 1115
 Everything the site needs is in this folder. The three Jekyll pages live in
 `_pages/` because Jekyll requires it, and they do nothing but load these files.
 
+### Finding more predicate deductions
+
+Greg Restall's *Logic* is a source of argument forms for the bank. Chapter 8
+has English arguments, chapters 9–10 have model and tree problems, and the
+opening of chapter 13 gives examples about existential import. Look up each
+exercise in the printed layout because text extraction can drop connectives.
+For a model exercise, first establish that the proposed sequent holds in
+arbitrary nonempty domains. Cite the exercise number, identify adaptations,
+and write a Fitch derivation using the course rules. If the same form is
+already in the bank under different predicate letters, add the source to its
+existing entry. [Restall's book page](https://consequently.org/logic/)
+
+For categorical syllogisms, keep the major, minor and middle terms visible
+as P, S and M. The mood and figure identify the traditional form. Check
+whether its conclusion still follows when one of those predicates has an
+empty extension. An adapted exercise that needs a nonempty category must
+give that existence claim as a premise. Screen additions against current
+assessments before publication. [Aristotle, *Prior Analytics* I.4–6](https://classics.mit.edu/Aristotle/prior.1.i.html)
+
 ## What this is, and what makes it unusual
 
 **Every form here has been seen in the wild.** The inclusion criterion is not
