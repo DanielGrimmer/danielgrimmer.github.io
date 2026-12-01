@@ -39,6 +39,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from nd import render_proof
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -47,6 +48,21 @@ OUT = ROOT / "assets/arguments/svg"
 NOTATION = HERE.parent / "notation.sty"
 
 METHODS = ("table", "table-final", "table-compact", "tree", "nd")
+
+# Predicate practice stores the formulas as printed in the lecture. The
+# propositional parser is only needed for the encyclopedia entries.
+PREDICATE_SYMBOLS = str.maketrans({
+    "∀": r"\Univ{}", "∃": r"\Exist{}", "∼": r"\Neg{}", "⊃": r"\Cond{}",
+    "&": r"\Conj{}", "∨": r"\Disj{}", "≡": r"\Bicond{}", "⊥": r"\Falsum{}",
+})
+
+
+def svg_entries(db: dict):
+    yield from db["entries"]
+    bank = json.loads((ROOT / "_data/predicate_nd.json").read_text(encoding="utf-8"))
+    for exercise in bank:
+        proof = render_proof(exercise["proof"], lambda f: f.translate(PREDICATE_SYMBOLS))
+        yield {"id": "predicate-" + exercise["id"], "nd": {"latex": proof}}
 
 
 def preamble(db: dict) -> str:
@@ -73,11 +89,11 @@ def preamble(db: dict) -> str:
 
 def block_of(entry: dict, method: str) -> str | None:
     if method == "table-final":
-        return entry["truth_table"].get("latex_final")
+        return entry.get("truth_table", {}).get("latex_final")
     if method == "table-compact":
-        return entry["truth_table"].get("latex_compact")
+        return entry.get("truth_table", {}).get("latex_compact")
     holder = {"table": "truth_table", "tree": "tree", "nd": "nd"}[method]
-    return entry[holder].get("latex")
+    return entry.get(holder, {}).get("latex")
 
 
 def digest(block: str) -> str:
@@ -230,7 +246,7 @@ def build(only: str | None = None, force: bool = False) -> list[str]:
 
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        for entry in db["entries"]:
+        for entry in svg_entries(db):
             if only and entry["id"] != only:
                 continue
             for method in METHODS:
@@ -260,7 +276,7 @@ def check_stale() -> list[str]:
     except FileNotFoundError:
         return ["index.json missing -- run svg.py"]
     stale = []
-    for entry in db["entries"]:
+    for entry in svg_entries(db):
         for method in METHODS:
             block = block_of(entry, method)
             key = f"{entry['id']}|{method}"

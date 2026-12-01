@@ -35,7 +35,7 @@ reported, not silently accepted.
 
 from __future__ import annotations
 
-from formula import parse
+from formula import latex, parse
 
 # The twelve, plus the two bookkeeping pseudo-rules the database counts.
 RULES = {
@@ -373,6 +373,7 @@ _RULE_MACRO = {
     "DisjI": r"\DisjI", "DisjE": r"\DisjE", "CondI": r"\CondI",
     "CondE": r"\CondE", "NegI": r"\NegI", "NegE": r"\NegE",
     "BicondI": r"\BicondI", "BicondE": r"\BicondE", "FalsumI": r"\FalsumI",
+    "AllI": r"\AllI", "AllE": r"\AllE", "SomeI": r"\SomeI", "SomeE": r"\SomeE",
 }
 
 
@@ -405,7 +406,7 @@ def _by(ln: dict):
     return _RULE_MACRO[ln["rule"]], ",".join(bits)
 
 
-def render_proof(proof: list[dict]) -> str:
+def render_proof(proof: list[dict], format_formula=latex) -> str:
     r"""A `fitch` derivation, with its justifications in the third column.
 
     `nd` is a three-column array -- line number, formula, justification -- and
@@ -423,8 +424,6 @@ def render_proof(proof: list[dict]) -> str:
     subproofs sit at the same depth with nothing between them, and opening and
     closing on depth alone runs them into one.
     """
-    from formula import latex
-
     scope = scopes(proof)
     out = ["\\begin{align*}", "\\begin{nd}"]
     prev: tuple = ()
@@ -441,7 +440,7 @@ def render_proof(proof: list[dict]) -> str:
         out += ["\\open"] * (len(here) - shared)
         prev = here
 
-        tex = latex(ln["f"])
+        tex = format_formula(ln["f"])
         by = _by(ln)
         if by is None:
             out.append(f"\\hypo{{{ln['n']}}}{{{tex}}}")

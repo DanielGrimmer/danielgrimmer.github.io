@@ -356,7 +356,7 @@ test('every difficulty is a band, and a departure from the rubric is explained',
  */
 test('every entry the manifest lists is still in the database', () => {
   const manifest = readFileSync(new URL('../assets/arguments/entries.txt', import.meta.url), 'utf8')
-    .split('\n')
+    .split(/\r?\n/)
     .filter(Boolean);
   const present = entries.map((e) => e.id);
   for (const id of manifest) {
@@ -746,6 +746,8 @@ test('every LaTeX block has a current SVG', async (t) => {
 
   await t.test('the index has nothing the database no longer has', () => {
     const live = new Set(blocks.map(([id, m]) => `${id}|${m}`));
+    const predicate = JSON.parse(readFileSync(new URL('../_data/predicate_nd.json', import.meta.url), 'utf8'));
+    for (const exercise of predicate) live.add(`predicate-${exercise.id}|nd`);
     for (const key of Object.keys(index)) {
       assert.ok(live.has(key), `${key}: SVG left over from a block that is gone`);
     }

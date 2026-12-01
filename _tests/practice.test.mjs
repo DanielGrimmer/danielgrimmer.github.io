@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
-const moduleFrom = async (file) => import(`data:text/javascript;base64,${Buffer.from(readFileSync(new URL(file, import.meta.url), 'utf8') + `\n//# sourceURL=${file}\n`).toString('base64')}`);
+const moduleURL = (source) => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
+const readModule = (file) => readFileSync(new URL(file, import.meta.url), 'utf8') + `\n//# sourceURL=${file}\n`;
+const moduleFrom = (file) => import(moduleURL(readModule(file)));
 // The renderer registers a delegated click listener at load. These tests
 // exercise its HTML output; live clicks and answer resets are checked in-browser.
 globalThis.document = { addEventListener() {} };
@@ -13,6 +16,39 @@ const raw = JSON.parse(readFileSync(new URL('../assets/arguments/argument-db.jso
 const entries = raw.entries.map((e) => ({ ...e, _premises: e.display.premises, _conclusion: e.display.conclusion, _lookAlikes: e.looks_like }));
 const db = { entries, byId: new Map(entries.map((e) => [e.id, e])) };
 const plain = (html) => html.replace(/<[^>]+>/g, '');
+
+test('typeset proofs match the current predicate exercise data', () => {
+  execFileSync(process.env.PYTHON || 'python3', ['svg.py', '--check'], {
+    cwd: new URL('../EncyclopediaOfArguments/latexgen/', import.meta.url),
+    env: { ...process.env, PYTHONUTF8: '1' }
+  });
+});
+
+test('predicate exercises have shareable links and keep the Fitch proof behind the reveal', async () => {
+  const core = moduleURL(readModule('../assets/arguments/encyclopedia.js'));
+  const source = readModule('../assets/arguments/predicate-nd.js').replace('"./encyclopedia.js"', JSON.stringify(core));
+  const { renderPredicatePractice } = await import(moduleURL(source));
+  const exercises = JSON.parse(readFileSync(new URL('../_data/predicate_nd.json', import.meta.url), 'utf8'));
+  assert.equal(new Set(exercises.map((e) => e.id)).size, exercises.length);
+  const root = { innerHTML: '', querySelector: () => ({ addEventListener() {} }) };
+  renderPredicatePractice(root, '#predicate-nd', exercises);
+  const list = root.innerHTML;
+  for (const ex of exercises) {
+    const hash = '#predicate-nd/' + ex.id;
+    assert.ok(list.includes(`href="${hash}"`));
+    renderPredicatePractice(root, hash, exercises);
+    const [prompt, solution] = root.innerHTML.split('<details class="ae-reveal">');
+    assert.ok(prompt.includes(ex.source));
+    assert.ok(!prompt.includes('ae-nd-line'));
+    assert.ok(!prompt.includes(ex.explanation));
+    assert.equal((solution.match(/class="ae-nd-line/g) || []).length, ex.proof.length);
+    assert.ok(solution.includes(`data-ae-svg="predicate-${ex.id}-nd"`));
+    assert.equal(ex.proof.at(-1).depth ?? 0, 0);
+  }
+  renderPredicatePractice(root, '#predicate-nd/missing', exercises);
+  assert.match(root.innerHTML, /Exercise not found/);
+  assert.doesNotMatch(root.innerHTML, /<details/);
+});
 
 test('catalogue notation follows the verdict even without display turnstiles', () => {
   for (const e of entries) {

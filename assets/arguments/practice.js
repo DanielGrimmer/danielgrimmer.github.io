@@ -1,6 +1,6 @@
 /*
  * The practice page at /arguments/practice/: a fixed Lecture 3 construction
- * sequence and the original randomized encyclopedia drill.
+ * sequence, the propositional encyclopedia drill, and predicate ND exercises.
  *
  * In the encyclopedia drill: two questions, one button, one problem. Which methods do you want to
  * practise, and at what difficulty — then draw. Everything else is deliberately
@@ -30,6 +30,7 @@ import {
   difficultyLabel,
 } from "./encyclopedia.js";
 import { renderConstruction } from "./construction.js";
+import { renderPredicatePractice } from "./predicate-nd.js";
 import { LEVELS, practiceLink, isArgumentRoute, canPractise, resolvePracticeLink } from "./practice-links.js";
 
 const STORE = "phil1115.practice.v3";
@@ -50,18 +51,24 @@ function start() {
   root.innerHTML =
     `<nav class="ae-practice-modes" aria-label="Practice activity">` +
     `<a class="ae-btn" href="#constructing-tables" data-mode="construction">Constructing tables — begin here</a>` +
-    `<a class="ae-btn" href="#arguments" data-mode="arguments">Assessing arguments / proofs</a></nav>` +
-    `<section id="ae-construction" hidden></section><section id="ae-argument-practice" hidden></section>`;
+    `<a class="ae-btn" href="#arguments" data-mode="arguments">Propositional arguments / proofs</a>` +
+    `<a class="ae-btn" href="#predicate-nd" data-mode="predicate-nd">Predicate natural deduction</a></nav>` +
+    `<section id="ae-construction" hidden></section><section id="ae-argument-practice" hidden></section>` +
+    `<section id="ae-predicate-practice" hidden></section>`;
   const construction = root.querySelector("#ae-construction");
   const argumentsRoot = root.querySelector("#ae-argument-practice");
+  const predicateRoot = root.querySelector("#ae-predicate-practice");
   let argumentsController = null;
   function route(focus = false) {
     const constructing = location.hash === "#constructing-tables" || location.hash.startsWith("#constructing-tables/");
     const assessing = isArgumentRoute(location.hash);
+    const predicate = location.hash === "#predicate-nd" || location.hash.startsWith("#predicate-nd/");
     construction.hidden = !constructing;
     argumentsRoot.hidden = !assessing;
+    predicateRoot.hidden = !predicate;
+    const mode = location.hash.slice(1).split("/")[0];
     for (const link of root.querySelectorAll("[data-mode]")) {
-      const active = link.dataset.mode === "construction" ? constructing : assessing;
+      const active = link.hash.slice(1) === mode;
       link.classList.toggle("ae-btn-primary", active);
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -69,6 +76,10 @@ function start() {
     if (constructing) {
       renderConstruction(construction, location.hash);
       if (focus) construction.querySelector("#ae-ct-heading")?.focus({ preventScroll: true });
+    } else if (predicate) {
+      const exercises = JSON.parse(document.getElementById("ae-predicate-bank").textContent);
+      renderPredicatePractice(predicateRoot, location.hash, exercises);
+      if (focus) predicateRoot.querySelector("h2")?.focus({ preventScroll: true });
     } else if (assessing) {
       if (!argumentsController) argumentsController = startArguments(argumentsRoot);
       const hash = location.hash;

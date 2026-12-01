@@ -7,6 +7,7 @@ A browsable catalogue of propositional argument forms, built for PHIL 1115
 - **[/arguments/browse/](https://danielgrimmer.github.io/arguments/browse/)** — the catalogue
 - **[/arguments/practice/](https://danielgrimmer.github.io/arguments/practice/)** — construction practice and random argument/proof practice
 - **[/arguments/practice/#constructing-tables](https://danielgrimmer.github.io/arguments/practice/#constructing-tables)** — the fixed Lecture 3 starting sequence
+- **[Predicate natural deduction](https://danielgrimmer.github.io/arguments/practice/#predicate-nd)** — worked exercises from the predicate lectures. Add an entry to `_data/predicate_nd.json` with a stable ID, lecture reference, prompt, proof lines in course notation, and explanation. The premises and conclusion are read from the proof. Run `latexgen/svg.py` from `EncyclopediaOfArguments/` with Python to typeset it. A direct link ends in `#predicate-nd/<id>` and opens the problem with its solution hidden.
 
 Everything the site needs is in this folder. The three Jekyll pages live in
 `_pages/` because Jekyll requires it, and they do nothing but load these files.

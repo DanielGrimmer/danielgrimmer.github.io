@@ -56,7 +56,7 @@ const DB_URL = "/assets/arguments/argument-db.json";
 const SVG_BASE = "/assets/arguments/svg/";
 const svgCache = new Map();
 
-function svgFigure(entry, method, fallback) {
+export function svgFigure(entry, method, fallback) {
   if (!fallback) return "";
   return (
     `<div class="ae-svg-scroll" data-ae-svg="${escapeHtml(entry.id)}-${method}">` +
@@ -120,8 +120,8 @@ export function hydrateSvgs(root) {
         const at = text.indexOf("<svg");
         if (at < 0) return;
         const fallback = el.querySelector(".ae-svg-fallback");
-        if (fallback && (name.endsWith("-table") || name.endsWith("-table-final"))) {
-          // Preserve the semantic table for screen readers after typesetting.
+        if (fallback && (name.endsWith("-table") || name.endsWith("-table-final") || name.endsWith("-nd"))) {
+          // Preserve the text of the table or proof for screen readers.
           fallback.classList.add("ae-sr-only");
           el.insertAdjacentHTML("afterbegin", `<div aria-hidden="true">${text.slice(at)}</div>`);
         } else {
@@ -1352,6 +1352,7 @@ const ND_RULE_LABEL = {
   ConjI: "&I", ConjE: "&E", DisjI: "∨I", DisjE: "∨E",
   CondI: "⊃I", CondE: "⊃E", NegI: "∼I", NegE: "∼E",
   BicondI: "≡I", BicondE: "≡E", FalsumI: "⊥I",
+  AllI: "∀I", AllE: "∀E", SomeI: "∃I", SomeE: "∃E",
 };
 
 function ndCitation(line) {
@@ -1395,7 +1396,7 @@ function ndScopes(lines) {
   return out;
 }
 
-function renderFitch(lines) {
+export function renderFitch(lines, displayFormula = latexToGlyphs) {
   const scope = ndScopes(lines);
   const rows = lines
     .map((l, i) => {
@@ -1425,7 +1426,7 @@ function renderFitch(lines) {
         `<span class="ae-nd-n">${escapeHtml(l.n ?? "")}</span>` +
         `<span class="ae-nd-scope">${bars}` +
         `<span class="ae-nd-body${lastAssumption ? " ae-nd-assumed" : ""}">` +
-        `${f(latexToGlyphs(l.f))}</span><span class="ae-nd-fill"></span></span>` +
+        `${f(displayFormula(l.f))}</span><span class="ae-nd-fill"></span></span>` +
         `<span class="ae-nd-cite">${escapeHtml(ndCitation(l))}</span>` +
         `</div>`
       );

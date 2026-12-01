@@ -3,7 +3,7 @@ layout: page
 permalink: /arguments/practice/
 title: practice # the navbar label, lower-case like its siblings
 display_title: Practice
-description: Begin with a sequence of truth-table calculations, or draw an argument from the encyclopedia. Worked answers stay hidden until you ask for them.
+description: Practice truth tables, propositional arguments, or predicate natural deduction. Try each problem before revealing its worked solution.
 nav: false # surfaced via the 'argument forms' dropdown in _pages/arguments.md
 ---
 
@@ -20,19 +20,13 @@ nav: false # surfaced via the 'argument forms' dropdown in _pages/arguments.md
 
 <div class="ae-scope">
 
-  <p>
-    New to truth tables? Begin with constructing tables.
-  </p>
-  <p>
-    Want to practice all three methods (tables, tree, ND proofs)? Click on Assessing arguments / proofs
-  </p>
-
   <div id="ae-practice">
     <p class="ae-loading">Loading practice…</p>
   </div>
 
 </div>
 
+<script type="application/json" id="ae-predicate-bank">{{ site.data.predicate_nd | jsonify | replace: '<', '\u003c' }}</script>
 <script type="module" src="{{ '/assets/arguments/practice.js' | relative_url }}"></script>
 
 <noscript>
