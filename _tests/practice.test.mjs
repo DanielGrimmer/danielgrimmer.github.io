@@ -30,6 +30,15 @@ const core = moduleURL(readModule('../assets/arguments/encyclopedia.js'));
 const predicate = moduleURL(readModule('../assets/arguments/predicate-nd.js').replace('"./encyclopedia.js"', JSON.stringify(core)));
 const { predicateProblem } = await import(predicate);
 
+test('predicate practice stays within the identity-free language', () => {
+  for (const exercise of exercises) {
+    for (const line of exercise.proof) {
+      assert.doesNotMatch(line.f, /[=≠]/, exercise.id);
+      assert.ok(!['IdentI', 'IdentE'].includes(line.rule), exercise.id);
+    }
+  }
+});
+
 test('predicate problems have a difficulty, a source, a stable link and a hidden worked proof', () => {
   assert.equal(new Set(exercises.map((e) => e.id)).size, exercises.length);
   assert.deepEqual(new Set(exercises.map((e) => e.difficulty)), new Set(levels));

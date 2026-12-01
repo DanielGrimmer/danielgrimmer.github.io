@@ -1677,6 +1677,15 @@ stop. Count the triggers:
 
 An invalid form has no `nd` score; write `null`. `build.py` enforces that.
 
+For the predicate practice bank, also consider what the student must figure
+out about names and scope. Repeated universal elimination can be easy when
+the target gives every instance. Choosing an arbitrary name for a universal
+goal or discharging a fresh existential instance is usually medium. “Someone
+loves nobody” is hard even in six lines. After the first De Morgan step the
+remaining negation is inside an existential. Students must open an instance
+to reach it, then rebuild the existential before discharging that instance.
+The predicate bank omits exercises involving identity or nonidentity.
+
 ### 14.4 What difficulty is not
 
 - **Not length.** See above.
